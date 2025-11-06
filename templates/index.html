@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дашборд Успішності</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50">
+
+    <div class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white shadow-2xl relative overflow-hidden">
+        <div class="absolute inset-0 bg-black opacity-10"></div>
+        <div class="max-w-7xl mx-auto px-6 py-8 relative z-10">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-5">
+                    <div class="p-4 bg-white bg-opacity-20 rounded-3xl backdrop-blur-sm">
+                        <i data-lucide="sparkles" class="w-10 h-10 text-white animate-pulse"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-4xl font-extrabold mb-2 tracking-tight">Дашборд успішності учнів</h1>
+                        <p class="text-white text-opacity-90 text-base font-medium">Інтелектуальна система моніторингу та аналітики навчання</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleNotifications()" class="relative p-4 bg-white bg-opacity-20 rounded-2xl hover:bg-opacity-30 transition-all duration-300 backdrop-blur-sm hover:scale-110 group">
+                        <i data-lucide="bell" class="w-7 h-7 group-hover:animate-bounce"></i>
+                        {% if notifications_count > 0 %}
+                        <span class="absolute -top-2 -right-2 w-7 h-7 bg-red-500 rounded-full text-sm flex items-center justify-center font-bold shadow-lg animate-pulse">
+                            {{ notifications_count }}
+                        </span>
+                        {% endif %}
+                    </button>
+                    <div id="notifications-panel" class="hidden fixed top-24 right-6 w-96 bg-white rounded-3xl shadow-2xl border-2 border-gray-200 p-6 z-40 animate-slideInUp">
+                        <p>Тут будуть сповіщення...</p>
+                    </div>
+
+                    <button class="p-4 bg-white bg-opacity-20 rounded-2xl hover:bg-opacity-30 transition-all duration-300 backdrop-blur-sm hover:scale-110 hover:rotate-90">
+                        <i data-lucide="settings" class="w-7 h-7"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-8">
+        <div class="bg-white rounded-3xl shadow-2xl border-2 border-gray-100 p-8 mb-8">
+            </div>
+
+        <div class="bg-white rounded-3xl shadow-2xl border-2 border-gray-100 p-3 mb-8">
+            <div class="flex space-x-3" id="tabs-container">
+                <button onclick="showTab('overview')" data-tab="overview" class="tab-button flex-1 flex items-center justify-center space-x-3 py-4 px-6 rounded-2xl font-bold transition-all duration-300 transform bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-xl scale-105">
+                    <i data-lucide="eye" class="w-6 h-6"></i> <span class="hidden md:inline">Огляд</span>
+                </button>
+                <button onclick="showTab('analytics')" data-tab="analytics" class="tab-button flex-1 flex items-center justify-center space-x-3 py-4 px-6 rounded-2xl font-bold transition-all duration-300 transform text-gray-600 hover:bg-gray-100 hover:scale-105">
+                    <i data-lucide="activity" class="w-6 h-6"></i> <span class="hidden md:inline">Аналітика</span>
+                </button>
+                <button onclick="showTab('students')" data-tab="students" class="tab-button flex-1 flex items-center justify-center space-x-3 py-4 px-6 rounded-2xl font-bold transition-all duration-300 transform text-gray-600 hover:bg-gray-100 hover:scale-105">
+                    <i data-lucide="users" class="w-6 h-6"></i> <span class="hidden md:inline">Учні</span>
+                </button>
+                <button onclick="showTab('careers')" data-tab="careers" class="tab-button flex-1 flex items-center justify-center space-x-3 py-4 px-6 rounded-2xl font-bold transition-all duration-300 transform text-gray-600 hover:bg-gray-100 hover:scale-105">
+                    <i data-lucide="briefcase" class="w-6 h-6"></i> <span class="hidden md:inline">Професії</span>
+                </button>
+                <button onclick="showTab('psychology')" data-tab="psychology" class="tab-button flex-1 flex items-center justify-center space-x-3 py-4 px-6 rounded-2xl font-bold transition-all duration-300 transform text-gray-600 hover:bg-gray-100 hover:scale-105">
+                    <i data-lucide="heart" class="w-6 h-6"></i> <span class="hidden md:inline">Психологія</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="tab-overview" class="tab-content space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                <div class="bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 rounded-2xl p-6 shadow-lg text-white">
+                    <i data-lucide="users" class="w-8 h-8"></i>
+                    <p class="text-sm mt-4">Учнів у класі</p>
+                    <p class="text-5xl font-bold">28</p>
+                </div>
+                <div class="bg-gradient-to-br from-green-500 via-emerald-600 to-teal-600 rounded-2xl p-6 shadow-lg text-white">
+                    <i data-lucide="book-open" class="w-8 h-8"></i>
+                    <p class="text-sm mt-4">Середній бал</p>
+                    <p class="text-5xl font-bold">8.5</p>
+                </div>
+                <div class="bg-gradient-to-br from-purple-500 via-violet-600 to-fuchsia-600 rounded-2xl p-6 shadow-lg text-white">
+                    <i data-lucide="award" class="w-8 h-8"></i>
+                    <p class="text-sm mt-4">Відмінників</p>
+                    <p class="text-5xl font-bold">12</p>
+                </div>
+                <div class="bg-gradient-to-br from-orange-500 via-amber-600 to-yellow-600 rounded-2xl p-6 shadow-lg text-white">
+                    <i data-lucide="alert-circle" class="w-8 h-8"></i>
+                    <p class="text-sm mt-4">Потребують уваги</p>
+                    <p class="text-5xl font-bold">{{ students_at_risk | length }}</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                <div class="lg:col-span-2 bg-white rounded-3xl p-8 shadow-2xl">
+                    <h3 class="text-2xl font-extrabold text-gray-900 mb-8">Успішність по предметах</h3>
+                    <canvas id="classPerformanceChart"></canvas>
+                </div>
+                <div class="bg-white rounded-3xl p-8 shadow-2xl">
+                    <h3 class="text-2xl font-extrabold text-gray-900 mb-8">Розподіл оцінок</h3>
+                    <canvas id="gradesDistributionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white rounded-3xl p-8 shadow-2xl">
+                    <h3 class="text-2xl font-extrabold text-gray-900 mb-8">Динаміка успішності</h3>
+                    <canvas id="performanceTrendChart"></canvas>
+                </div>
+                <div class="bg-white rounded-3xl p-8 shadow-2xl">
+                    <h3 class="text-2xl font-extrabold text-gray-900 mb-8">Остання активність</h3>
+                    <div class="space-y-3 max-h-[340px] overflow-y-auto custom-scrollbar">
+                        {% for activity in recent_activities %}
+                        <div class="flex items-start space-x-4 p-4 hover:bg-gray-50 rounded-xl">
+                            <span class="text-2xl">{{ activity.emoji }}</span>
+                            <div>
+                                <p class="text-sm font-bold text-gray-900">{{ activity.student }}</p>
+                                <p class="text-sm text-gray-600 mt-1">{{ activity.action }} • {{ activity.subject }}</p>
+                            </div>
+                            <span class="text-xs text-gray-400 font-medium ml-auto">{{ activity.time }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-gradient-to-br from-orange-50 via-red-50 to-pink-50 rounded-3xl p-8 shadow-2xl border-3 border-orange-300">
+                    <h3 class="text-2xl font-extrabold text-gray-900 mb-8">Потребують уваги</h3>
+                    <div class="space-y-5">
+                        {% for student in students_at_risk %}
+                        <div class="bg-white p-6 rounded-2xl border-3 border-orange-300 cursor-pointer" onclick='showStudentModal({{ student | tojson }})'>
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <p class="font-bold text-gray-900 text-lg">{{ student.name }}</p>
+                                    <p class="text-sm text-gray-600 font-medium">{{ student.subject }}</p>
+                                </div>
+                                <span class="text-3xl font-black text-orange-600">{{ student.grade }}</span>
+                            </div>
+                            <span class="text-xs bg-orange-200 text-orange-700 px-3 py-1 rounded-full font-bold">{{ student.reason }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 rounded-3xl p-8 shadow-2xl border-3 border-green-300">
+                    <h3 class="text-2xl font-extrabold text-gray-900 mb-8">Топ учні</h3>
+                    <div class="space-y-5">
+                        {% for student in top_students %}
+                        <div class="bg-white p-6 rounded-2xl border-3 border-green-300">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-2xl">{{ student.avatar }}</span>
+                                    <div>
+                                        <p class="font-bold text-gray-900 text-lg">{{ student.name }}</p>
+                                        <p class="text-sm text-gray-600 font-medium">{{ student.subjects }} предметів</p>
+                                    </div>
+                                </div>
+                                <span class="text-3xl font-black bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">{{ student.avg }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            </div>
+
+        <div id="tab-analytics" class="tab-content space-y-8 hidden">
+            <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 rounded-3xl p-8 shadow-2xl text-white">
+                <h2 class="text-3xl font-extrabold mb-3">Поглиблена аналітика</h2>
+            </div>
+            </div>
+
+        <div id="tab-students" class="tab-content space-y-8 hidden">
+             <div class="bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 rounded-3xl p-8 shadow-2xl text-white">
+                <h2 class="text-3xl font-extrabold mb-3">Детальна інформація про учнів</h2>
+            </div>
+            </div>
+
+
+        <div id="tab-careers" class="tab-content space-y-8 hidden">
+            <div class="bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 rounded-3xl p-8 shadow-2xl text-white">
+                <h2 class="text-3xl font-extrabold mb-3">Професійна орієнтація учнів</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-3xl p-8 shadow-2xl">
+                    <h3 class="text-2xl font-extrabold text-gray-900 mb-8">Розподіл інтересів</h3>
+                    <canvas id="careerInterestsChart"></canvas>
+                </div>
+                <div class="bg-white rounded-3xl p-8 shadow-2xl">
+                    <h3 class="text-2xl font-extrabold text-gray-900 mb-8">Детальна статистика</h3>
+                    <div class="space-y-4">
+                        {% for career in career_interests %}
+                        <div>
+                            <span class="font-bold text-gray-900 text-lg">{{ career.icon }} {{ career.career }}</span>
+                            <span class="float-right font-black text-2xl" style="color:{{ career.color }}">{{ career.students }}</span>
+                            <div class="w-full bg-gray-200 rounded-full h-4 mt-2">
+                                <div class="h-full rounded-full" style="width: {{ career.percentage }}%; background-color: {{ career.color }};"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-psychology" class="tab-content space-y-8 hidden">
+            <div class="bg-gradient-to-r from-pink-500 via-rose-500 to-red-500 rounded-3xl p-8 shadow-2xl text-white">
+                <h2 class="text-3xl font-extrabold mb-3">Психологічний профіль класу</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {% for metric in psychological_metrics %}
+                <div class="bg-gradient-to-br {{ metric.color }} rounded-2xl p-6 shadow-lg text-white">
+                    <p class="text-sm font-semibold">{{ metric.metric }}</p>
+                    <p class="text-4xl font-bold">{{ metric.value }}%</p>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-3xl p-8 shadow-2xl">
+                    <h3 class="text-2xl font-extrabold text-gray-900 mb-8">М'які навички класу</h3>
+                    <canvas id="skillsRadarChart"></canvas>
+                </div>
+                <div class="bg-white rounded-3xl p-8 shadow-2xl">
+                    <h3 class="text-2xl font-extrabold text-gray-900 mb-8">Детальний аналіз навичок</h3>
+                    <div class="space-y-5">
+                        {% for skill in skills_radar %}
+                        <div>
+                            <span class="font-bold text-gray-900">{{ skill.skill }}</span>
+                            <span class="float-right font-black text-2xl text-purple-600">{{ skill.value }}%</span>
+                            <div class="w-full bg-gray-200 rounded-full h-4 mt-2">
+                                <div class="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full" style="width: {{ skill.value }}%;"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="studentModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-6 backdrop-blur-sm hidden" onclick="hideStudentModal()">
+        <div class="bg-white rounded-3xl p-8 max-w-2xl w-full shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-extrabold text-gray-900">Детальна інформація</h3>
+                <button onclick="hideStudentModal()" class="text-2xl text-gray-600">×</button>
+            </div>
+            <div id="modal-content">
+                </div>
+        </div>
+    </div>
+
+
+    <script>
+        // === АКТИВАЦІЯ ІКОНОК LUCIDE ===
+        lucide.createIcons();
+
+        // === ЛОГІКА ТАБІВ ===
+        const tabsContainer = document.getElementById('tabs-container');
+        const tabButtons = tabsContainer.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        function showTab(tabId) {
+            // Ховаємо весь контент
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+            // Деактивуємо всі кнопки
+            tabButtons.forEach(button => {
+                button.classList.remove('bg-gradient-to-r', 'from-blue-500', 'to-blue-600', 'text-white', 'shadow-xl', 'scale-105');
+                button.classList.add('text-gray-600', 'hover:bg-gray-100', 'hover:scale-105');
+            });
+
+            // Показуємо потрібний таб
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+            // Активуємо потрібну кнопку
+            const activeButton = tabsContainer.querySelector(`[data-tab="${tabId}"]`);
+            activeButton.classList.add('bg-gradient-to-r', 'from-blue-500', 'to-blue-600', 'text-white', 'shadow-xl', 'scale-105');
+            activeButton.classList.remove('text-gray-600', 'hover:bg-gray-100', 'hover:scale-105');
+        }
+
+        // === ЛОГІКА МОДАЛЬНОГО ВІКНА ===
+        const modal = document.getElementById('studentModal');
+        const modalContent = document.getElementById('modal-content');
+
+        function showStudentModal(student) {
+            modalContent.innerHTML = `
+                <div class="flex items-center space-x-4 mb-8 p-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl">
+                    <div class="w-20 h-20 bg-gradient-to-br from-blue-400 to-purple-600 rounded-full flex items-center justify-center text-white text-3xl font-bold">
+                        ${student.name.charAt(0)}
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-gray-900">${student.name}</p>
+                        <p class="text-gray-600 font-medium">${student.subject}</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="bg-gradient-to-br from-orange-50 to-red-50 p-5 rounded-2xl">
+                        <p class="text-sm text-gray-600 mb-2">Бал</p>
+                        <p class="text-3xl font-black text-orange-600">${student.grade}</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-5 rounded-2xl">
+                        <p class="text-sm text-gray-600 mb-2">Відвідуваність</p>
+                        <p class="text-3xl font-black text-blue-600">${student.attendance}%</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-50 to-pink-50 p-5 rounded-2xl">
+                        <p class="text-sm text-gray-600 mb-2">Домашні</p>
+                        <p class="text-3xl font-black text-purple-600">${student.homework}%</p>
+                    </div>
+                </div>
+                <div class="bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-6 mb-6">
+                    <p class="font-bold text-gray-900 mb-2">Причина</p>
+                    <p class="text-gray-700">${student.reason}</p>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+        }
+
+        function hideStudentModal() {
+            modal.classList.add('hidden');
+        }
+
+        // === ЛОГІКА СПОВІЩЕНЬ ===
+        function toggleNotifications() {
+            document.getElementById('notifications-panel').classList.toggle('hidden');
+        }
+
+        // === ЛОГІКА ГРАФІКІВ (CHART.JS) ===
+        // Отримуємо дані з Flask (Jinja2)
+        const classPerformance = {{ class_performance | tojson }};
+        const gradesDistribution = {{ grades_distribution | tojson }};
+        const performanceTrend = {{ performance_trend | tojson }};
+        const careerInterests = {{ career_interests | tojson }};
+        const skillsRadar = {{ skills_radar | tojson }};
+
+        // 1. Графік "Успішність по предметах" (Bar)
+        new Chart(document.getElementById('classPerformanceChart'), {
+            type: 'bar',
+            data: {
+                labels: classPerformance.map(d => d.subject),
+                datasets: [
+                    {
+                        label: 'Поточний',
+                        data: classPerformance.map(d => d.avg),
+                        backgroundColor: 'rgba(59, 130, 246, 0.6)', // blue
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 1,
+                        borderRadius: 12,
+                    },
+                    {
+                        label: 'Попередній',
+                        data: classPerformance.map(d => d.prev),
+                        backgroundColor: 'rgba(203, 213, 225, 0.6)', // gray
+                        borderColor: 'rgba(203, 213, 225, 1)',
+                        borderWidth: 1,
+                        borderRadius: 12,
+                    }
+                ]
+            },
+            options: { scales: { y: { beginAtZero: true, max: 12 } } }
+        });
+
+        // 2. Графік "Розподіл оцінок" (Doughnut/Pie)
+        new Chart(document.getElementById('gradesDistributionChart'), {
+            type: 'doughnut',
+            data: {
+                labels: gradesDistribution.map(d => `${d.grade} (${d.percentage}%)`),
+                datasets: [{
+                    data: gradesDistribution.map(d => d.count),
+                    backgroundColor: gradesDistribution.map(d => d.color),
+                }]
+            }
+        });
+
+        // 3. Графік "Динаміка успішності" (Area/Line)
+        new Chart(document.getElementById('performanceTrendChart'), {
+            type: 'line',
+            data: {
+                labels: performanceTrend.map(d => d.month),
+                datasets: [
+                    {
+                        label: 'Середній бал',
+                        data: performanceTrend.map(d => d.avg * 10), // Множимо на 10, щоб було в одному масштабі %
+                        borderColor: '#10b981',
+                        fill: true,
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        tension: 0.3
+                    },
+                    {
+                        label: 'Мотивація',
+                        data: performanceTrend.map(d => d.motivation),
+                        borderColor: '#8b5cf6',
+                        fill: true,
+                        backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: { scales: { y: { beginAtZero: true, max: 100 } } }
+        });
+
+        // 4. Графік "Розподіл інтересів" (Doughnut/Pie)
+        new Chart(document.getElementById('careerInterestsChart'), {
+            type: 'pie',
+            data: {
+                labels: careerInterests.map(d => `${d.career} (${d.percentage}%)`),
+                datasets: [{
+                    data: careerInterests.map(d => d.students),
+                    backgroundColor: careerInterests.map(d => d.color),
+                }]
+            }
+        });
+
+        // 5. Графік "М'які навички" (Radar)
+        new Chart(document.getElementById('skillsRadarChart'), {
+            type: 'radar',
+            data: {
+                labels: skillsRadar.map(d => d.skill),
+                datasets: [{
+                    label: 'Клас 10-А',
+                    data: skillsRadar.map(d => d.value),
+                    fill: true,
+                    backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                    borderColor: 'rgb(139, 92, 246)',
+                    pointBackgroundColor: 'rgb(139, 92, 246)',
+                }]
+            },
+            options: {
+                scales: {
+                    r: {
+                        angleLines: { color: '#e5e7eb' },
+                        grid: { color: '#e5e7eb' },
+                        pointLabels: { font: { size: 13, weight: '600' } },
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
